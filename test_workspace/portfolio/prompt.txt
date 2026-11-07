@@ -1,0 +1,7 @@
+1. Leia DIRETAMENTE os arquivos exatos: index.html, styles/main.css e js/app.js. Não perca tempo listando diretórios.
+
+2. Leia o arquivo README.md.
+
+3. Substitua o bloco de texto exato '[INSERIR_DOC_AQUI]' no arquivo README.md pela documentação técnica detalhada do sistema.
+
+4. Imediatamente após a edição do README, execute a ação 'finish'.

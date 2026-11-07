@@ -1,0 +1,349 @@
+/* ==========================================================================
+   Design System - Estética Coreana Clean
+   ========================================================================== */
+:root {
+    --bg-paper: #F4F1EA;       
+    --text-ink: #2C2C2A;
+    --text-muted: #5E5C58;
+    --primary-red: #A62B2B;    
+    --border-color: #DCD4C9;
+    --transition: all 0.3s ease;
+}
+
+* {
+    margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    color: var(--text-ink);
+    background-color: var(--bg-paper);
+    line-height: 1.7;
+    overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    color: var(--text-ink);
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px;
+    position: relative;
+    z-index: 2;
+}
+
+.section-padding { padding: 90px 0; }
+.text-center { text-align: center; }
+
+/* A mágica do blend-mode para sumir com o fundo bege das imagens */
+.blend-img {
+    mix-blend-mode: multiply;
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* Decorações Absolutas */
+.decor {
+    position: absolute;
+    pointer-events: none;
+    z-index: 1;
+}
+.branch-top-left { top: 0; left: -20px; width: 350px; opacity: 0.9; }
+.branch-right { top: 20%; right: -30px; width: 400px; opacity: 0.8; }
+.vertical-banner { 
+    top: 60px; 
+    right: 5%; 
+    width: 180px; 
+    mix-blend-mode: multiply; 
+}
+
+/* Header Navbar */
+.header {
+    position: fixed; width: 100%; top: 0; z-index: 1000;
+    background: rgba(244, 241, 234, 0.95);
+    border-bottom: 1px solid var(--border-color);
+    transition: box-shadow 0.3s ease;
+}
+
+.nav-container {
+    display: flex; justify-content: space-between; align-items: center;
+    max-width: 1100px; margin: 0 auto; padding: 15px 20px;
+}
+
+.logo-box { position: relative; }
+.logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; font-weight: 700; color: var(--text-ink);
+}
+.logo span { color: var(--primary-red); }
+.tassel { position: absolute; top: 25px; left: 10px; width: 22px; }
+
+.nav-links { display: flex; gap: 35px; list-style: none; }
+.nav-links a {
+    color: var(--text-ink); text-decoration: none; font-size: 0.9rem; font-weight: 500;
+    transition: color 0.2s ease;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--primary-red); }
+
+/* Hero Section */
+.hero-content {
+    display: flex; align-items: center; justify-content: space-between; gap: 40px; margin-top: 50px; position: relative;
+}
+.hero-text { flex: 1; max-width: 500px; }
+.hero-image { width: 100%; position: absolute; top: 0; left: 20%; z-index: -100; }
+
+.subtitle {
+    color: var(--primary-red); font-size: 0.8rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; display: block; margin-bottom: 10px;
+}
+.hero-text h1 { font-size: 3.5rem; line-height: 1.1; margin-bottom: 5px; }
+.hero-text h2 { font-size: 1.4rem; color: var(--text-muted); font-weight: 400; margin-bottom: 20px; }
+.divider-left { border: none; border-top: 1px solid var(--primary-red); width: 60px; margin-bottom: 25px; }
+.hero-text p { font-size: 1.05rem; margin-bottom: 40px; color: var(--text-muted); }
+
+.hero-actions { display: flex; gap: 15px; }
+.btn {
+    padding: 12px 28px; text-decoration: none; font-size: 0.9rem; font-weight: 500;
+    border-radius: 4px; transition: var(--transition);
+}
+.btn.primary { background: var(--primary-red); color: #fff; border: 1px solid var(--primary-red); }
+.btn.primary:hover { background: #822222; }
+.btn.secondary { background: transparent; color: var(--text-ink); border: 1px solid var(--text-ink); }
+.btn.secondary:hover { border-color: var(--primary-red); color: var(--primary-red); }
+
+/* Seções Padrão */
+.section-header h3 { font-size: 2rem; margin-bottom: 15px; }
+.divider-icon { width: 30px; display: block; margin: 0 auto 50px auto; }
+
+/* Sobre Mim */
+.sobre-content {
+    display: flex; align-items: center; gap: 60px;
+}
+.arch-image { flex: 0.8; }
+.sobre-info { flex: 1.2; }
+.sobre-info p { margin-bottom: 20px; color: var(--text-muted); }
+.skills-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+.skills-tags span {
+    border: 1px solid var(--border-color); padding: 6px 14px; font-size: 0.85rem;
+    color: var(--primary-red); border-radius: 20px; font-weight: 500;
+}
+
+/* Experiência Timeline */
+.timeline {
+    max-width: 800px; margin: 0 auto;
+}
+.timeline-item {
+    display: flex; gap: 40px; margin-bottom: 40px;
+}
+.timeline-date {
+    flex: 0.3; font-weight: 600; color: var(--primary-red); font-size: 0.95rem; text-align: right; margin-top: 5px;
+}
+.timeline-details {
+    flex: 1; border-left: 2px solid var(--border-color); padding-left: 30px; position: relative;
+}
+.timeline-details::before {
+    content: ''; position: absolute; left: -6px; top: 8px; width: 10px; height: 10px;
+    background: var(--primary-red); border-radius: 50%;
+}
+.timeline-details h4 { font-size: 1.2rem; }
+.company { display: block; font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px; font-weight: 500; }
+.timeline-details ul { margin-left: 20px; color: var(--text-muted); }
+.timeline-details li { margin-bottom: 8px; }
+
+/* Formação & Idiomas (Novo Grid) */
+.formacao-grid {
+    display: flex; gap: 60px; max-width: 1000px; margin: 0 auto;
+}
+.academico { flex: 1.5; }
+.idiomas { flex: 1; }
+
+.info-box {
+    background: transparent; border: 1px solid var(--border-color); 
+    padding: 30px; border-radius: 4px;
+}
+.info-box h4 { font-size: 1.3rem; margin-bottom: 25px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+.idioma-item { margin-bottom: 20px; }
+.idioma-item:last-child { margin-bottom: 0; }
+.idioma-titulo { display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 1.05rem; margin-bottom: 8px;}
+.nivel-tag { font-size: 0.75rem; color: var(--primary-red); border: 1px solid var(--primary-red); padding: 2px 8px; border-radius: 12px; font-weight: 500;}
+.idioma-item p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;}
+
+/* Projetos Grid */
+.projetos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+.projeto-card {
+    background: transparent; border: 1px solid var(--border-color);
+    transition: var(--transition); display: flex; flex-direction: column;
+}
+.projeto-card:hover { border-color: var(--primary-red); transform: translateY(-5px); }
+.card-img-wrapper { border-bottom: 1px solid var(--border-color); background: #FAF7F0;}
+.card-content { padding: 25px 20px; flex: 1; display: flex; flex-direction: column; }
+.card-content h4 { font-size: 1.2rem; margin-bottom: 10px; }
+.card-content p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; flex: 1; }
+.tech-stack { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.tech-stack span { font-size: 0.75rem; font-weight: 600; color: var(--primary-red); text-transform: uppercase;}
+.link-btn { font-size: 0.9rem; font-weight: 600; color: var(--text-ink); text-decoration: none; transition: color 0.2s; }
+.link-btn:hover { color: var(--primary-red); }
+
+/* Contato */
+.contato-box {
+    border: 1px solid var(--border-color); padding: 60px; display: flex;
+    align-items: center; justify-content: space-between; background: #FCFAF6;
+}
+.contato-text { flex: 1; max-width: 500px; }
+.contato-text h2 { font-size: 2.2rem; margin-bottom: 15px; }
+.contato-text p { color: var(--text-muted); margin-bottom: 30px; }
+.contact-links { display: flex; flex-direction: column; gap: 15px; }
+.contact-links a {
+    color: var(--primary-red); font-weight: 500; text-decoration: none; font-size: 1.05rem;
+}
+.contact-links a:hover { text-decoration: underline; }
+.contato-image { flex: 0.8; text-align: center; }
+.contato-image img { max-width: 450px; mix-blend-mode: multiply; }
+
+/* Footer */
+.footer { text-align: center; padding: 40px 0; color: var(--text-muted); font-size: 0.9rem; border-top: 1px solid var(--border-color); }
+
+/* Animações e Responsividade */
+.fade-up { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 900px) {
+    .hero-content, .sobre-content, .timeline-item, .contato-box, .formacao-grid { flex-direction: column; }
+    .projetos-grid { grid-template-columns: 1fr; }
+    .timeline-date { text-align: left; }
+    .timeline-details { border-left: none; padding-left: 0; border-top: 2px solid var(--border-color); padding-top: 20px; }
+    .timeline-details::before { display: none; }
+    .nav-links, .decor { display: none; }
+}
+
+/* ==========================================================================
+   Efeito: Chuva de Pétalas de Maehwa
+   ========================================================================== */
+#petal-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* Garante que não bloqueie os cliques do usuário */
+    z-index: 9999; /* Fica por cima de tudo */
+    overflow: hidden;
+}
+
+.petal {
+    position: absolute;
+    top: -20px;
+    background-color: var(--primary-red);
+    opacity: 0.6; /* Levemente transparente */
+    /* Formato de uma pétala real */
+    border-radius: 15px 0 15px 0; 
+    pointer-events: none;
+    animation: fall linear forwards, sway ease-in-out infinite alternate;
+}
+
+/* Animação de queda (De cima para baixo) */
+@keyframes fall {
+    0% {
+        top: -10%;
+    }
+    100% {
+        top: 110%;
+    }
+}
+
+/* Animação de balanço (Esquerda para Direita) */
+@keyframes sway {
+    0% {
+        transform: translateX(0) rotate(0deg);
+    }
+    100% {
+        transform: translateX(30px) rotate(45deg);
+    }
+}
+
+/* ==========================================================================
+   Player de Música Flutuante
+   ========================================================================== */
+.music-float-btn {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: rgba(248, 245, 240, 0.9);
+    border: 1px solid var(--border-color);
+    color: var(--text-ink);
+    border-radius: 50px;
+    padding: 12px;
+    cursor: pointer;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    overflow: hidden;
+    width: 42px; /* Começa como um círculo */
+    height: 42px;
+}
+
+.music-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    color: var(--primary-red);
+    transition: var(--transition);
+}
+
+.music-text {
+    white-space: nowrap;
+    opacity: 0;
+    max-width: 0;
+    transform: translateX(10px);
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    color: var(--text-muted);
+}
+
+/* Expande o botão no Hover */
+.music-float-btn:hover {
+    width: 155px; /* Abre para mostrar o texto */
+    padding: 12px 18px;
+    border-color: var(--primary-red);
+    background: #FFF;
+}
+
+.music-float-btn:hover .music-text {
+    opacity: 1;
+    max-width: 100px;
+    transform: translateX(0);
+    margin-left: 10px;
+}
+
+/* Estado Ativo (Música Tocando) */
+.music-float-btn.playing {
+    border-color: var(--primary-red);
+    background: rgba(148, 33, 33, 0.05);
+}
+
+.music-float-btn.playing .music-icon i {
+    animation: sound-pulse 1.5s infinite alternate;
+}
+
+@keyframes sound-pulse {
+    0% { transform: scale(1); opacity: 0.7; }
+    100% { transform: scale(1.2); opacity: 1; }
+}
+
+@media (max-width: 768px) {
+    .music-float-btn {
+        bottom: 20px;
+        right: 20px;
+    }
+}

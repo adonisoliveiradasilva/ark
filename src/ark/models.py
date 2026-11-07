@@ -273,4 +273,11 @@ def call_model(
         raise ValueError(f"Unsupported model: {model}")
 
     record_response_usage(response.token_usage)
+    
+    # --- INÍCIO DO HACK PARA RATE LIMIT ---
+    import time
+    print(f"\n⏳ [Controle de Cota] Aguardando 13 segundos antes do próximo passo...")
+    time.sleep(13)
+    # --- FIM DO HACK ---
+    
     return response
