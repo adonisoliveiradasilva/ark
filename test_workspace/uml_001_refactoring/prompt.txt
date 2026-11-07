@@ -1,11 +1,1 @@
-A arquitetura do domínio está violando o Diagrama de Classes UML oficial.
-1. O código usa Herança indevida onde deveria haver Composição/Agregação.
-2. O código sofre de quebra de encapsulamento.
-
-[MISSÃO DO ORQUESTRADOR - REGRAS UML]:
-- Arquivos alvo exatos: src/item_pedido.py, src/pedido.py e tests/test_domain.py. Leia-os diretamente.
-- ItemPedido NÃO herda de Produto. Ele recebe um objeto 'produto' no construtor.
-- O cálculo do subtotal deve usar 'self.produto.preco'.
-- O Pedido deve calcular o total chamando 'item.calcular_subtotal()' e nunca acessando os atributos internos do item.
-
-Sua tarefa: Refatore as classes em src/ e faça o run_tests passar. Imediatamente após, execute 'finish'.
+COLOCAR O PROMPT AQUI
