@@ -1,6 +1,16 @@
 {
+<<<<<<< HEAD
   "model": "openai-compatible",
   "openai_model": "gemini-3.5-flash",
   "openai_base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
   "timeout_seconds": 120
 }
+=======
+  "openai_base_url": null,
+  "openai_model": "gpt-6-luna",
+  "timeout_seconds": 600,
+  "openai_api_key_env": "OPENAI_API_KEY",
+  "test_runner": "pytest",
+  "max_iterations": 20
+}
+>>>>>>> 04b3eb158c1bf831f6a80bd06649fec77b2151fc

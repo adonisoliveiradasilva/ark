@@ -4,18 +4,23 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from .models import call_model
 from .traces import trace_repair_attempt
 
 if TYPE_CHECKING:
-    from .inputs import AgentConfig
+    from .inputs import Context
 
 
 @dataclass
-class ToolRequest:
+class ToolCall:
     thought: str
     name: str
     args: str
+
+    def edit_path(self) -> str | None:
+        for line in self.args.splitlines():
+            if line.startswith("path:"):
+                return line.removeprefix("path:").strip()
+        return None
 
 
 @dataclass(frozen=True)
@@ -23,6 +28,30 @@ class EditFileRequest:
     path: str
     old: str
     new: str
+
+
+@dataclass(frozen=True)
+class ReadFileRequest:
+    path: str
+    start: int = 1
+    end: int | None = None
+
+
+def parse_read_file_request(text: str) -> ReadFileRequest:
+    path, separator, interval = text.strip().partition("|")
+    path = path.strip()
+    if not path:
+        raise ValueError("read_file requires a file path.")
+    if not separator:
+        return ReadFileRequest(path)
+    match = re.fullmatch(r"\s*(\d+):(\d+)\s*", interval)
+    if match is None:
+        raise ValueError("Invalid read_file range. Use: path | start:end (inclusive, starting at 1).")
+    start, end = map(int, match.groups())
+    if start < 1 or end < start:
+        raise ValueError("read_file requires 1 <= start <= end.")
+    return ReadFileRequest(path, start, end)
+
 
 REPAIR_PROMPT = (
     "Your previous response was invalid. "
@@ -39,7 +68,7 @@ EDIT_FILE_PATTERN = re.compile(
     re.DOTALL,
 )
 
-def parse_response(text: str) -> ToolRequest:
+def parse_response(text: str) -> ToolCall:
     thought = ""
     action = ""
     action_input_lines: list[str] = []
@@ -64,7 +93,7 @@ def parse_response(text: str) -> ToolRequest:
         raise ValueError("Model response is missing the required Action field.")
 
     action_input = "\n".join(action_input_lines).strip()
-    return ToolRequest(thought=thought, name=action, args=action_input)
+    return ToolCall(thought=thought, name=action, args=action_input)
 
 
 def parse_edit_file_request(text: str) -> EditFileRequest:
@@ -81,8 +110,8 @@ def parse_edit_file_request(text: str) -> EditFileRequest:
     )
 
 
-def repair_response(config: AgentConfig, user_message: str, reason: str) -> ToolRequest:
+def repair_response(context: Context, reason: str) -> ToolCall:
     trace_repair_attempt("Protocol repair", reason)
-    repair_message = f"{user_message}\n\n{REPAIR_PROMPT}"
-    response = call_model(config, repair_message)
+    repair_history = f"{context.memory.to_text()}\n\n{REPAIR_PROMPT}"
+    response = context.model.call(context.user_prompt, repair_history)
     return parse_response(response.content)
