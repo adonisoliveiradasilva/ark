@@ -45,10 +45,10 @@ Estrutura esperada de arquivos na mesma pasta:
   <img src="imagens/logo-ark.png" alt="Logo Agente Ark" width="180" />
 </p>
 
-* **Foco Restrito:** Ferramenta acadêmica de propósito específico e didático.
-* **Isolamento Transacional:** Preserva os arquivos originais no *workspace*.
-* **Edições Controladas:** Exige aprovação humana unificada no terminal.
-* **Trava de Segurança:** *Rollback* automático após 20 iterações.
+- **Foco Restrito:** Ferramenta acadêmica de propósito específico e didático.
+- **Isolamento Transacional:** Preserva os arquivos originais no *workspace*.
+- **Edições Controladas:** Exige aprovação humana unificada no terminal.
+- **Trava de Segurança:** *Rollback* automático após 20 iterações.
 
 ---
 
@@ -61,16 +61,16 @@ Estrutura esperada de arquivos na mesma pasta:
 ### Etapas do Fluxo Experimental
 
 1. **Ponto de partida**
-   * **Workspace Ark (`uml_001_refactoring`):** 3 classes Python com erros de herança e encapsulamento + script de testes falhando.
-   * **Insumo físico:** Diagrama de Classes UML (PDF).
+   - **Workspace Ark (`uml_001_refactoring`):** 3 classes Python com violações arquiteturais, de nomenclatura e de responsabilidade + script de testes falhando.
+   - **Insumo físico:** Diagrama de Classes UML (PDF).
 2. **A bifurcação**
-   * **Grupo A (Controle — *Vibe Coding*):** Iteração irrestrita (uso do agente sem os métodos previstos) e foco reativo no erro do console (*"Conserta aí pra mim"*).
-   * **Grupo B (Experimental — Orquestração SASE):** Métodos de orquestração (Sabatina / *Mission Brief*) e foco na descrição e tradução do diagrama UML.
+   - **Grupo A (Controle — *Vibe Coding*):** Iteração irrestrita (uso do agente sem os métodos previstos) e foco reativo no erro do console (*"Conserta aí pra mim"*).
+   - **Grupo B (Experimental — Orquestração SASE):** Métodos de orquestração (Sabatina / *Mission Brief*) e foco na descrição e tradução do diagrama UML.
 3. **Execução no Ark (*Loop* Agêntico)**
-   * Leitura (`read_file`) $\rightarrow$ Proposta de *Diff* (`edit_file [Y/N]`) $\rightarrow$ Validação dos testes (`run_tests` / `finish`).
+   - Leitura (`read_file`) $\rightarrow$ Proposta de *Diff* (`edit_file [y/N]`) $\rightarrow$ Validação dos testes (`run_tests` / `finish`).
 4. **Coleta e Análise**
-   * **Dados quantitativos (logs):** `agent_trace.log` com total de tokens e iterações.
-   * **Dados qualitativos (aluno):** Inspeção do *diff* (verificar se o resultado atende ao solicitado) e questionário (questões Likert e abertas).
+   - **Dados quantitativos (logs):** `agent_trace.log` com total de tokens e iterações.
+   - **Dados qualitativos (aluno):** Inspeção do *diff* (verificar se o resultado atende ao solicitado) e questionário (questões Likert e abertas).
 
 ---
 
@@ -80,7 +80,7 @@ Estrutura esperada de arquivos na mesma pasta:
 
 > **Nota interna:** *Slide apenas para avaliação da forma de separar os grupos.*
 
-* Dividir os alunos pela forma como estão dispostos na sala (por exemplo, lado esquerdo e lado direito).
+- Dividir os alunos pela forma como estão dispostos na sala (por exemplo, lado esquerdo e lado direito).
 
 ---
 
@@ -90,8 +90,8 @@ Estrutura esperada de arquivos na mesma pasta:
 
 > **Restrição de apresentação:** *Slide apenas para o Grupo B.*
 
-* **O *Mission Brief* (Tradução Arquitetural):** O diagrama UML é a única fonte da verdade. O seu primeiro *prompt* deve ser um manual de instruções definindo o vocabulário e os padrões de projeto exigidos.
-* **Testes como Critério de Aceitação:** A digitação foi delegada, mas a validação é sua. Nunca aprove um *diff* (`[y/N]`) no terminal do Ark sem cruzar a proposta da IA com as restrições arquiteturais do seu *Mission Brief*.
+- **O *Mission Brief* (Tradução Arquitetural):** O diagrama UML é a única fonte da verdade. O seu primeiro *prompt* deve ser um manual de instruções definindo o vocabulário e os padrões de projeto exigidos.
+- **Testes como Critério de Aceitação:** A digitação foi delegada, mas a validação é sua. Nunca aprove um *diff* (`[y/N]`) no terminal do Ark sem cruzar a proposta da IA com as restrições arquiteturais do seu *Mission Brief*.
 
 ---
 
@@ -101,26 +101,43 @@ Estrutura esperada de arquivos na mesma pasta:
 
 > **Restrição de apresentação:** *Slide apenas para o Grupo B.*
 
-~~~text
+```text
 [MISSION BRIEF - REFATORAÇÃO ARQUITETURAL UML]
 
 Contexto:
-As classes do sistema estão violando os princípios de Orientação a Objetos
-e o Diagrama de Classes UML oficial.
+As três classes em `src/` (`Produto`, `ItemPedido` e `Pedido`) estão violando o
+Diagrama de Classes UML oficial, com atributos e métodos fora do padrão,
+responsabilidades trocadas, herança indevida e quebra de encapsulamento.
 
-Restrições Arquiteturais:
-1. COMPOSIÇÃO: A classe ItemPedido NÃO DEVE herdar de Produto. Ela deve
-   receber uma instância de Produto em seu construtor (atributo self.produto).
-2. ENCAPSULAMENTO: A classe Pedido está invadindo os atributos internos dos
-   itens. O método calcular_total() do Pedido deve iterar sobre self.itens
-   chamando exclusivamente o método calcular_subtotal() de cada item.
+Restrições Arquiteturais (Fonte da Verdade — UML):
+1. PRODUTO (`src/produto.py`):
+   - Deve possuir estritamente os atributos `id: int`, `nome: str` e `preco: float`
+     no construtor `(self, id, nome, preco)`.
+   - Remova atributos e métodos legados (`codigo`, `descricao`, `valor_unitario`,
+     `quantidade` e `calcular_subtotal()`).
+
+2. AGREGAÇÃO EM ITEMPEDIDO (`src/item_pedido.py`):
+   - `ItemPedido` NÃO DEVE herdar de `Produto`.
+   - Deve receber `produto` (instância de `Produto`) e `quantidade` no construtor,
+     armazenando `self.produto` e `self.quantidade`.
+   - Implemente `calcular_subtotal() -> float` retornando
+     `float(self.produto.preco * self.quantidade)`.
+   - Remova nomes legados (`qtd` e `obter_valor()`).
+
+3. COMPOSIÇÃO E ENCAPSULAMENTO EM PEDIDO (`src/pedido.py`):
+   - Deve possuir `self.id` (recebido no construtor `id`) e `self.itens` (lista vazia).
+   - Implemente `adicionar_item(self, item)` para adicionar `ItemPedido` em `self.itens`.
+   - Implemente `calcular_total() -> float` iterando sobre `self.itens` e chamando
+     exclusivamente `item.calcular_subtotal()` de cada item.
+   - Remova nomes legados (`numero_pedido`, `produtos`, `adicionar_produto()` e
+     `calcular_valor_final()`).
 
 Missão para o Agente:
-• Leia os arquivos src/item_pedido.py e src/pedido.py.
-• Proponha edições com edit_file estritamente para adequar as classes às regras 1 e 2.
-• Não modifique o arquivo tests/test_domain.py.
-• Ao terminar, execute run_tests e faça o finish.
-~~~
+- Leia `src/produto.py`, `src/item_pedido.py`, `src/pedido.py` e `tests/test_domain.py`.
+- Proponha edições com `edit_file` estritamente nos arquivos de `src/`.
+- Não modifique o arquivo `tests/test_domain.py`.
+- Ao terminar, execute `run_tests` e, quando todos os testes passarem, execute `finish`.
+```
 
 ---
 
@@ -128,7 +145,7 @@ Missão para o Agente:
 
 ## Diagrama UML
 
-~~~mermaid
+```mermaid
 classDiagram
     class Pedido {
         +int id
@@ -151,7 +168,7 @@ classDiagram
 
     Pedido "1" *-- "1..*" ItemPedido : Composição
     ItemPedido "*" o-- "1" Produto : Agregação
-~~~
+```
 
 ---
 
@@ -159,26 +176,82 @@ classDiagram
 
 ## Fork do Repositório
 
-* **Repositório do experimento:** [https://github.com/adonisoliveiradasilva/ark](https://github.com/adonisoliveiradasilva/ark)
-
-> **Pendência:** *Falta criar um documento ensinando a configurar o ARK.*
+- **Repositório do experimento:** [https://github.com/adonisoliveiradasilva/ark](https://github.com/adonisoliveiradasilva/ark)
+- **Requisitos:** Git e Python 3.11+
+- **Guia completo:** disponível no arquivo `guia_configuracao_ark.md`
 
 ---
 
-<!-- Slide 10: Formulário -->
+<!-- Slide 10: Tutorial Rápido - Parte 1 -->
+
+## Tutorial Rápido — Parte 1: Ambiente
+
+**1. Clonar o repositório:**
+```bash
+git clone https://github.com/adonisoliveiradasilva/ark.git
+cd ark
+```
+
+**2. Criar e ativar o ambiente virtual (`venv`):**
+- **Windows (PowerShell):**
+  ```powershell
+  python -m venv .venv
+  .\.venv\Scripts\Activate.ps1
+  ```
+- **Ubuntu (Linux):**
+  ```bash
+  python3 -m venv .venv
+  source .venv/bin/activate
+  ```
+
+**3. Instalar dependências:**
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+<!-- Slide 11: Tutorial Rápido - Parte 2 -->
+
+## Tutorial Rápido — Parte 2: API e Execução
+
+**4. Gerar e configurar a chave do Google AI Studio (`aistudio.google.com`):**
+- **Windows (PowerShell):**
+  ```powershell
+  $env:OPENAI_API_KEY="SUA_CHAVE_AQUI"
+  ```
+- **Ubuntu (Linux):**
+  ```bash
+  export OPENAI_API_KEY="SUA_CHAVE_AQUI"
+  ```
+
+**5. Escrever o prompt e executar o Ark:**
+- Edite `test_workspace/uml_001_refactoring/prompt.txt` com base no Diagrama UML.
+- Rode no terminal:
+  ```bash
+  python run_ark.py ./test_workspace/uml_001_refactoring
+  ```
+- Aprove ou rejeite cada edição proposta em `Authorize edit? [y/N]:`.
+
+**6. Coletar o log:**
+- Abra `agent_trace.log` na raiz do projeto, copie **todo o conteúdo** e cole no Formulário *(atenção: o log é sobrescrito a cada nova execução)*.
+
+---
+
+<!-- Slide 12: Formulário -->
 
 ## Formulário de Avaliação
 
-* **Link para o questionário pós-experimento:**  
+- **Link para o questionário pós-experimento:**  
   [Acessar Formulário no Google Forms](https://docs.google.com/forms/d/e/1FAIpQLSdF0mZvuluX_eT-zBBbtPilOTSC8b0DiwH1zRaTonD46kG2Lw/viewform?usp=publish-editor)
 
-~~~text
+```text
 https://docs.google.com/forms/d/e/1FAIpQLSdF0mZvuluX_eT-zBBbtPilOTSC8b0DiwH1zRaTonD46kG2Lw/viewform?usp=publish-editor
-~~~
+```
 
 ---
 
-<!-- Slide 11: Encerramento -->
+<!-- Slide 13: Encerramento -->
 
 <p align="center">
   <img src="imagens/logo-ufop.png" alt="Logo UFOP" height="90" />
