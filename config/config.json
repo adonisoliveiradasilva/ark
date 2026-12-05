@@ -1,6 +1,11 @@
 {
   "model": "openai-compatible",
   "openai_model": "gemini-3.5-flash",
+  "openai_fallback_models": [
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite"
+  ],
+  "auto_discover_fallback": true,
   "openai_base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
   "timeout_seconds": 120
 }

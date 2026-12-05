@@ -152,3 +152,43 @@ def test_trace_workspace_event_records_rollback_reason(monkeypatch, tmp_path: Pa
     assert "[workspace]" in content
     assert "status: rolled_back" in content
     assert "reason: agentic loop error" in content
+
+
+def test_trace_model_events_and_run_summary_record_initial_and_final_model(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    log_path = tmp_path / "agent_trace.log"
+    monkeypatch.setattr(traces, "LOG_PATH", log_path)
+
+    traces.clear_trace()
+    traces.trace_model_init(
+        "gemini-3.5-flash",
+        ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"),
+        True,
+    )
+    traces.trace_model_retry("gemini-3.5-flash", "503", 3.0, "InternalServerError: high demand")
+    traces.trace_model_fallback(
+        "gemini-3.5-flash",
+        "gemini-3.5-flash-lite",
+        "503",
+        detail="InternalServerError: high demand",
+        source="configured",
+    )
+    traces.trace_run_summary(4.2, ["read_file", "finish"], "success")
+
+    content = log_path.read_text(encoding="utf-8")
+
+    assert "[model]" in content
+    assert "initial_model: gemini-3.5-flash" in content
+    assert "fallback_models: gemini-3.5-flash-lite, gemini-3.1-flash-lite" in content
+    assert "auto_discover_fallback: true" in content
+    assert "[model_retry]" in content
+    assert "backoff_seconds: 3" in content
+    assert "[model_fallback]" in content
+    assert "from_model: gemini-3.5-flash" in content
+    assert "to_model: gemini-3.5-flash-lite" in content
+    assert "source: configured" in content
+    assert "[run_summary]" in content
+    assert "final_model: gemini-3.5-flash-lite" in content
+    assert "fallback_count: 1" in content

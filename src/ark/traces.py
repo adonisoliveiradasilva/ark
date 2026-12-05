@@ -12,6 +12,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 LOG_PATH = PROJECT_ROOT / "agent_trace.log"
 RESPONSE_COUNT = 0
 TOTAL_TOKENS: int | None = None
+INITIAL_MODEL: str | None = None
+ACTIVE_MODEL: str | None = None
+FALLBACK_COUNT = 0
 
 
 def _append_trace(text: str) -> None:
@@ -35,10 +38,84 @@ def _append_optional_block(lines: list[str], label: str, value: str | None) -> N
 
 
 def clear_trace() -> None:
-    global RESPONSE_COUNT, TOTAL_TOKENS
+    global RESPONSE_COUNT, TOTAL_TOKENS, INITIAL_MODEL, ACTIVE_MODEL, FALLBACK_COUNT
     RESPONSE_COUNT = 0
     TOTAL_TOKENS = None
+    INITIAL_MODEL = None
+    ACTIVE_MODEL = None
+    FALLBACK_COUNT = 0
     LOG_PATH.write_text("", encoding="utf-8")
+
+
+def record_active_model(model_name: str) -> None:
+    global INITIAL_MODEL, ACTIVE_MODEL
+    if INITIAL_MODEL is None:
+        INITIAL_MODEL = model_name
+    ACTIVE_MODEL = model_name
+
+
+def get_initial_model() -> str | None:
+    return INITIAL_MODEL
+
+
+def get_active_model() -> str | None:
+    return ACTIVE_MODEL
+
+
+def trace_model_init(
+    initial_model: str,
+    fallback_models: tuple[str, ...] | list[str] = (),
+    auto_discover_fallback: bool = True,
+) -> None:
+    global INITIAL_MODEL, ACTIVE_MODEL
+    INITIAL_MODEL = initial_model
+    ACTIVE_MODEL = initial_model
+    fallbacks_text = ", ".join(fallback_models) if fallback_models else "none"
+    _append_event(
+        "model",
+        [
+            f"initial_model: {initial_model}",
+            f"fallback_models: {fallbacks_text}",
+            f"auto_discover_fallback: {str(auto_discover_fallback).lower()}",
+        ],
+    )
+
+
+def trace_model_retry(
+    model: str,
+    reason: str,
+    backoff_seconds: float,
+    detail: str | None = None,
+) -> None:
+    lines = [
+        f"model: {model}",
+        f"reason: {reason}",
+        f"backoff_seconds: {backoff_seconds:g}",
+    ]
+    _append_optional_field(lines, "detail", detail)
+    _append_event("model_retry", lines)
+
+
+def trace_model_fallback(
+    from_model: str,
+    to_model: str,
+    reason: str,
+    detail: str | None = None,
+    source: str = "configured",
+) -> None:
+    global INITIAL_MODEL, ACTIVE_MODEL, FALLBACK_COUNT
+    if INITIAL_MODEL is None:
+        INITIAL_MODEL = from_model
+    ACTIVE_MODEL = to_model
+    FALLBACK_COUNT += 1
+    lines = [
+        f"from_model: {from_model}",
+        f"to_model: {to_model}",
+        f"reason: {reason}",
+        f"source: {source}",
+    ]
+    _append_optional_field(lines, "detail", detail)
+    _append_event("model_fallback", lines)
 
 
 def trace_request(user_prompt: str) -> None:
@@ -139,12 +216,14 @@ def _format_tool_counts(tools_called: list[str]) -> str:
 
 
 def trace_run_summary(elapsed_seconds: float, tools_called: list[str], status: str) -> None:
-    _append_event(
-        "run_summary",
-        [
-            f"status: {status}",
-            f"total_tokens: {get_total_tokens()}",
-            f"elapsed_seconds: {elapsed_seconds:.2f}",
-            f"tool_counts: {_format_tool_counts(tools_called)}",
-        ],
-    )
+    lines = [
+        f"status: {status}",
+        f"total_tokens: {get_total_tokens()}",
+        f"elapsed_seconds: {elapsed_seconds:.2f}",
+        f"tool_counts: {_format_tool_counts(tools_called)}",
+    ]
+    _append_optional_field(lines, "initial_model", INITIAL_MODEL)
+    _append_optional_field(lines, "final_model", ACTIVE_MODEL)
+    if INITIAL_MODEL is not None or FALLBACK_COUNT > 0:
+        lines.append(f"fallback_count: {FALLBACK_COUNT}")
+    _append_event("run_summary", lines)

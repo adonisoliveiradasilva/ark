@@ -11,7 +11,7 @@ from typing import Any
 from .cli_output import print_model_summary, print_user_prompt
 from .memory import Memory
 from .models import Model
-from .traces import clear_trace, trace_request, trace_workspace_event
+from .traces import clear_trace, trace_model_init, trace_request, trace_workspace_event
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RUNTIME_WORKSPACE_PATH = PROJECT_ROOT / "ark-workspace"
@@ -108,13 +108,34 @@ def resolve_test_options(
     return runner, timeout
 
 
+def resolve_fallback_options(config: dict[str, Any]) -> tuple[tuple[str, ...], bool]:
+    raw_fallbacks = config.get("openai_fallback_models")
+    if raw_fallbacks is None:
+        fallback_models: tuple[str, ...] = ()
+    elif isinstance(raw_fallbacks, list) and all(
+        isinstance(item, str) and item.strip() for item in raw_fallbacks
+    ):
+        fallback_models = tuple(item.strip() for item in raw_fallbacks)
+    else:
+        raise ValueError("openai_fallback_models must be a list of non-empty strings.")
+
+    auto_discover = config.get("auto_discover_fallback", True)
+    if not isinstance(auto_discover, bool):
+        raise ValueError("auto_discover_fallback must be a boolean.")
+
+    return fallback_models, auto_discover
+
+
 def load_model(system_prompt: str, config: dict[str, Any]) -> Model:
+    fallback_models, auto_discover_fallback = resolve_fallback_options(config)
     return Model(
         name=config["openai_model"],
         system_prompt=system_prompt,
         timeout_seconds=config["timeout_seconds"],
         base_url=config.get("openai_base_url"),
         api_key_env=config.get("openai_api_key_env"),
+        fallback_models=fallback_models,
+        auto_discover_fallback=auto_discover_fallback,
     )
 
 
@@ -240,6 +261,7 @@ def prepare_run(
     system_prompt = build_system_prompt(load_system_prompt(), workspace_path)
     model = load_model(system_prompt, config)
     print_model_summary(model)
+    trace_model_init(model.name, model.fallback_models, model.auto_discover_fallback)
     workspace_instructions = load_workspace_instructions(workspace_path)
     if workspace_instructions is not None:
         print("Loading AGENTS.md")

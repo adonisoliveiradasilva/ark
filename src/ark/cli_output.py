@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from .protocol import ToolCall
-from .traces import get_total_tokens
+from .traces import get_active_model, get_initial_model, get_total_tokens
 
 if TYPE_CHECKING:
     from .models import Model
@@ -12,6 +12,8 @@ if TYPE_CHECKING:
 
 def print_model_summary(model: Model) -> None:
     print(f"Using OpenAI model: {model.name}")
+    if model.fallback_models:
+        print(f"Fallback models: {', '.join(model.fallback_models)}")
 
 
 def print_user_prompt(user_prompt: str) -> None:
@@ -73,13 +75,22 @@ def format_failure_message(error: str) -> str:
     return f"Ark result: failed. {error}"
 
 
+def print_final_model() -> None:
+    active_model = get_active_model()
+    initial_model = get_initial_model()
+    if active_model is not None and active_model != initial_model:
+        print(f"Final model: {active_model}")
+
+
 def print_failure_summary(error: str, elapsed_seconds: float) -> None:
+    print_final_model()
     print_total_tokens()
     print_elapsed_time(elapsed_seconds)
     print(format_failure_message(error))
 
 
 def print_success_summary(result: str, elapsed_seconds: float) -> None:
+    print_final_model()
     print_total_tokens()
     print_elapsed_time(elapsed_seconds)
     print(format_success_message(result))

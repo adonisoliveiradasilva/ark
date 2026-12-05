@@ -92,6 +92,44 @@ def test_load_model_supports_openai(tmp_path: Path, monkeypatch) -> None:
     assert model.base_url == "http://localhost:8000/v1"
     assert model.api_key_env == "OPENAI_API_KEY"
     assert model.timeout_seconds == 45
+    assert model.fallback_models == ()
+    assert model.auto_discover_fallback is True
+
+
+def test_load_model_reads_fallback_and_auto_discover_options(tmp_path: Path, monkeypatch) -> None:
+    config_path = tmp_path / "config.json"
+    config_path.write_text(
+        json.dumps(
+            {
+                "openai_base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+                "openai_model": "gemini-3.5-flash",
+                "openai_fallback_models": ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
+                "auto_discover_fallback": False,
+                "timeout_seconds": 120,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(inputs, "CONFIG_PATH", config_path)
+
+    model = inputs.load_model("system prompt", inputs.load_config())
+
+    assert model.name == "gemini-3.5-flash"
+    assert model.fallback_models == ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
+    assert model.auto_discover_fallback is False
+
+
+@pytest.mark.parametrize("fallbacks", ["gemini-lite", [123], [""], {"a": "b"}])
+def test_resolve_fallback_options_rejects_invalid_fallback_models(fallbacks) -> None:
+    with pytest.raises(ValueError, match="openai_fallback_models must be a list of non-empty strings"):
+        inputs.resolve_fallback_options({"openai_fallback_models": fallbacks})
+
+
+@pytest.mark.parametrize("auto_discover", ["true", 1, None, []])
+def test_resolve_fallback_options_rejects_invalid_auto_discover(auto_discover) -> None:
+    with pytest.raises(ValueError, match="auto_discover_fallback must be a boolean"):
+        inputs.resolve_fallback_options({"auto_discover_fallback": auto_discover})
 
 
 def test_load_config_reports_invalid_json(tmp_path: Path, monkeypatch) -> None:
