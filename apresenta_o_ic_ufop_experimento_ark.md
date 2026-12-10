@@ -243,10 +243,10 @@ pip install -r requirements.txt
 ## Formulário de Avaliação
 
 - **Link para o questionário pós-experimento:**  
-  [Acessar Formulário no Google Forms](https://docs.google.com/forms/d/e/1FAIpQLSdF0mZvuluX_eT-zBBbtPilOTSC8b0DiwH1zRaTonD46kG2Lw/viewform?usp=publish-editor)
+  [Acessar Formulário no Google Forms](https://docs.google.com/forms/d/e/1FAIpQLSdF0mZvuIuX_eT-zBBbtPilOTSC8b0DiwH1zRaTonD46kG2Lw/viewform?usp=dialog)
 
 ```text
-https://docs.google.com/forms/d/e/1FAIpQLSdF0mZvuluX_eT-zBBbtPilOTSC8b0DiwH1zRaTonD46kG2Lw/viewform?usp=publish-editor
+https://docs.google.com/forms/d/e/1FAIpQLSdF0mZvuIuX_eT-zBBbtPilOTSC8b0DiwH1zRaTonD46kG2Lw/viewform?usp=dialog
 ```
 
 ---
